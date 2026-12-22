@@ -3,7 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "engines": { "node": "24.24.0" },
+  "engines": {
+    "node": "24.24.0"
+  },
   "scripts": {
     "dev": "vite --configLoader runner",
     "test": "vitest run --configLoader runner",
@@ -14,7 +16,10 @@
   },
   "devDependencies": {
     "typescript": "5.9.3",
-    "vite": "7.3.0",
-    "vitest": "4.0.15"
+    "vite": "7.3.8",
+    "vitest": "4.1.12"
+  },
+  "overrides": {
+    "esbuild": "0.28.1"
   }
 }

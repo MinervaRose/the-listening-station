@@ -1,0 +1,305 @@
+{
+  "cells": [
+    {
+      "condition": "snr-30",
+      "durationSeconds": 1,
+      "successes": 0,
+      "total": 200,
+      "rate": 0,
+      "wilson95": [
+        0,
+        0.018846005918320894
+      ]
+    },
+    {
+      "condition": "snr-30",
+      "durationSeconds": 2,
+      "successes": 1,
+      "total": 200,
+      "rate": 0.005,
+      "wilson95": [
+        0.0008831459893662054,
+        0.02777439986977148
+      ]
+    },
+    {
+      "condition": "snr-30",
+      "durationSeconds": 4,
+      "successes": 1,
+      "total": 200,
+      "rate": 0.005,
+      "wilson95": [
+        0.0008831459893662054,
+        0.02777439986977148
+      ]
+    },
+    {
+      "condition": "snr-30",
+      "durationSeconds": 8,
+      "successes": 6,
+      "total": 200,
+      "rate": 0.03,
+      "wilson95": [
+        0.013820125830748327,
+        0.06389511973247333
+      ]
+    },
+    {
+      "condition": "snr-25",
+      "durationSeconds": 1,
+      "successes": 0,
+      "total": 200,
+      "rate": 0,
+      "wilson95": [
+        0,
+        0.018846005918320894
+      ]
+    },
+    {
+      "condition": "snr-25",
+      "durationSeconds": 2,
+      "successes": 3,
+      "total": 200,
+      "rate": 0.015,
+      "wilson95": [
+        0.005114145184492387,
+        0.043166480556278884
+      ]
+    },
+    {
+      "condition": "snr-25",
+      "durationSeconds": 4,
+      "successes": 27,
+      "total": 200,
+      "rate": 0.135,
+      "wilson95": [
+        0.09446507976920289,
+        0.18929250455117141
+      ]
+    },
+    {
+      "condition": "snr-25",
+      "durationSeconds": 8,
+      "successes": 116,
+      "total": 200,
+      "rate": 0.58,
+      "wilson95": [
+        0.5107194625547862,
+        0.6462651764982825
+      ]
+    },
+    {
+      "condition": "snr-20",
+      "durationSeconds": 1,
+      "successes": 15,
+      "total": 200,
+      "rate": 0.075,
+      "wilson95": [
+        0.045974507057252416,
+        0.12004459797332034
+      ]
+    },
+    {
+      "condition": "snr-20",
+      "durationSeconds": 2,
+      "successes": 89,
+      "total": 200,
+      "rate": 0.445,
+      "wilson95": [
+        0.3778048169746545,
+        0.5142682436763609
+      ]
+    },
+    {
+      "condition": "snr-20",
+      "durationSeconds": 4,
+      "successes": 190,
+      "total": 200,
+      "rate": 0.95,
+      "wilson95": [
+        0.9104209437021562,
+        0.9726176509713551
+      ]
+    },
+    {
+      "condition": "snr-20",
+      "durationSeconds": 8,
+      "successes": 200,
+      "total": 200,
+      "rate": 1,
+      "wilson95": [
+        0.9811539940816791,
+        1
+      ]
+    },
+    {
+      "condition": "snr-15",
+      "durationSeconds": 1,
+      "successes": 177,
+      "total": 200,
+      "rate": 0.885,
+      "wilson95": [
+        0.8333517476611362,
+        0.9221368277817569
+      ]
+    },
+    {
+      "condition": "snr-15",
+      "durationSeconds": 2,
+      "successes": 200,
+      "total": 200,
+      "rate": 1,
+      "wilson95": [
+        0.9811539940816791,
+        1
+      ]
+    },
+    {
+      "condition": "snr-15",
+      "durationSeconds": 4,
+      "successes": 200,
+      "total": 200,
+      "rate": 1,
+      "wilson95": [
+        0.9811539940816791,
+        1
+      ]
+    },
+    {
+      "condition": "snr-15",
+      "durationSeconds": 8,
+      "successes": 200,
+      "total": 200,
+      "rate": 1,
+      "wilson95": [
+        0.9811539940816791,
+        1
+      ]
+    },
+    {
+      "condition": "snr-10",
+      "durationSeconds": 1,
+      "successes": 200,
+      "total": 200,
+      "rate": 1,
+      "wilson95": [
+        0.9811539940816791,
+        1
+      ]
+    },
+    {
+      "condition": "snr-10",
+      "durationSeconds": 2,
+      "successes": 200,
+      "total": 200,
+      "rate": 1,
+      "wilson95": [
+        0.9811539940816791,
+        1
+      ]
+    },
+    {
+      "condition": "snr-10",
+      "durationSeconds": 4,
+      "successes": 200,
+      "total": 200,
+      "rate": 1,
+      "wilson95": [
+        0.9811539940816791,
+        1
+      ]
+    },
+    {
+      "condition": "snr-10",
+      "durationSeconds": 8,
+      "successes": 200,
+      "total": 200,
+      "rate": 1,
+      "wilson95": [
+        0.9811539940816791,
+        1
+      ]
+    },
+    {
+      "condition": "control",
+      "durationSeconds": 1,
+      "successes": 23,
+      "total": 2000,
+      "rate": 0.0115,
+      "wilson95": [
+        0.007675170935940397,
+        0.017197852959760743
+      ]
+    },
+    {
+      "condition": "control",
+      "durationSeconds": 2,
+      "successes": 15,
+      "total": 2000,
+      "rate": 0.0075,
+      "wilson95": [
+        0.004550336456172238,
+        0.012338024380333004
+      ]
+    },
+    {
+      "condition": "control",
+      "durationSeconds": 4,
+      "successes": 15,
+      "total": 2000,
+      "rate": 0.0075,
+      "wilson95": [
+        0.004550336456172238,
+        0.012338024380333004
+      ]
+    },
+    {
+      "condition": "control",
+      "durationSeconds": 8,
+      "successes": 13,
+      "total": 2000,
+      "rate": 0.0065,
+      "wilson95": [
+        0.0038025598686868152,
+        0.01108963520301945
+      ]
+    }
+  ],
+  "paired": [
+    {
+      "condition": "snr-30",
+      "gains": 6,
+      "losses": 0,
+      "total": 200,
+      "changePercentagePoints": 3
+    },
+    {
+      "condition": "snr-25",
+      "gains": 116,
+      "losses": 0,
+      "total": 200,
+      "changePercentagePoints": 58
+    },
+    {
+      "condition": "snr-20",
+      "gains": 185,
+      "losses": 0,
+      "total": 200,
+      "changePercentagePoints": 92.5
+    },
+    {
+      "condition": "snr-15",
+      "gains": 23,
+      "losses": 0,
+      "total": 200,
+      "changePercentagePoints": 11.5
+    },
+    {
+      "condition": "snr-10",
+      "gains": 0,
+      "losses": 0,
+      "total": 200,
+      "changePercentagePoints": 0
+    }
+  ]
+}

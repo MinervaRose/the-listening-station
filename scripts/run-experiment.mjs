@@ -7,7 +7,10 @@ const [mode = 'preview', argument] = process.argv.slice(2);
 if (!['preview', 'full', 'replay'].includes(mode))
   throw new Error('Usage: npm run experiment -- preview|full|replay [manifest.json]');
 if (mode === 'replay' && !argument) throw new Error('Replay requires a manifest path');
-const commit = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).trim();
+const engineFiles = ['src/signal.ts', 'src/fft.ts', 'src/detector.ts', 'src/frames.ts', 'src/experiment.ts'];
+const dirtyEngine = execFileSync('git', ['status', '--porcelain', '--', ...engineFiles], { encoding: 'utf8' }).trim();
+if (mode === 'full' && dirtyEngine) throw new Error('Commit scientific engine changes before the full study');
+const commit = execFileSync('git', ['log', '-1', '--format=%H', '--', ...engineFiles], { encoding: 'utf8' }).trim();
 const manifest = mode === 'replay' ? JSON.parse(readFileSync(argument, 'utf8')) :
   makeManifest(mode === 'full' ? 'study' : 'preview', commit, process.version);
 validateManifest(manifest);

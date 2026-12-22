@@ -1,0 +1,32 @@
+{
+  "protocolVersion": "protocol-v0.1",
+  "engineVersion": "signal-v1+detector-v1",
+  "commit": "02ca076892bfcf22b9ec45a79fe2e075f3c0ae37",
+  "runtime": "v24.24.0",
+  "randomAlgorithm": "FNV-1a UTF-8 tuple / Mulberry32 / Box-Muller v1",
+  "namespace": "study",
+  "masterSeed": 220226,
+  "signalTrialsPerSnr": 200,
+  "controlTrials": 2000,
+  "snrDb": [
+    -30,
+    -25,
+    -20,
+    -15,
+    -10
+  ],
+  "durationsSeconds": [
+    1,
+    2,
+    4,
+    8
+  ],
+  "bandHz": [
+    64,
+    448
+  ],
+  "sampleRateHz": 1024,
+  "noiseSigma": 1,
+  "normalization": "|X[k]|^2 / (N sigma^2), unnormalised DFT, rectangular",
+  "alpha": 0.01
+}
