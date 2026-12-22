@@ -19,10 +19,11 @@ let mystery: MysteryCase | null = null, choice: 'Yes' | 'No' | 'Unsure' | 'Skipp
 let preview: { rows: TrialRow[]; manifest: Manifest; summary: ReturnType<typeof summarizeRows>; csv: string } | null = null;
 let previewWorker: Worker | null = null;
 let savedLabSettings: SignalSettings | null = null;
+let lastAnalysedTrigger = false;
 const orbit = '<svg class="orbit" viewBox="0 0 96 76" aria-hidden="true"><ellipse cx="48" cy="38" rx="45" ry="19" transform="rotate(-35 48 38)" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="69" cy="18" r="3" fill="currentColor"/><path d="M22 45h9l4-9 5 17 6-29 5 32 6-26 5 18 4-5h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const segments = Array.from({ length: 32 }, (_, i) => { const a = Math.PI + (i + .5) * Math.PI / 32; return '<line x1="' + (160 + 94 * Math.cos(a)) + '" y1="' + (132 + 94 * Math.sin(a)) + '" x2="' + (160 + 111 * Math.cos(a)) + '" y2="' + (132 + 111 * Math.sin(a)) + '"/>'; }).join('');
 function plot(name: string, title: string, y: string, x: string): string {
-  return '<section class="frame ' + name + '" aria-labelledby="' + name + '-title"><div class="section-heading"><h2 id="' + name + '-title">' + title + '</h2><span id="' + name + '-duration"></span></div><div class="plot ' + name + '-plot"><div class="axis-y">' + y + '</div><div class="chart-field"><canvas id="' + name + '-canvas" role="img" aria-label="' + title + '" aria-describedby="' + name + '-summary" tabindex="0"></canvas></div></div><div class="axis-x" id="' + name + '-axis">' + x + '</div><p class="chart-caption">' + (name === 'waveform' ? 'Time (s)' : 'Frequency (Hz)') + '</p>' + (name === 'history' ? '<div class="legend" aria-label="History power scale from −20 to +12 decibels"><span>−20</span><span class="legend-bar"></span><span>+12 dB</span></div><p class="chart-caption">Power (dB) · clipped below −20 / above +12</p>' : '') + (name === 'spectrum' ? '<p class="guide-label" id="truth-guide" hidden></p>' : '') + '<p class="plot-summary" id="' + name + '-summary"></p></section>';
+  return '<section class="frame ' + name + '" aria-labelledby="' + name + '-title"><div class="section-heading"><h2 id="' + name + '-title">' + title + '</h2><span id="' + name + '-duration"></span></div><div class="plot ' + name + '-plot"><div class="axis-y">' + y + '</div><div class="chart-field"><canvas id="' + name + '-canvas" role="img" aria-label="' + title + '" aria-describedby="' + name + '-summary" tabindex="0"></canvas>' + (name === 'history' ? '<div class="acquisition-line" aria-hidden="true"></div>' : '') + '</div></div><div class="axis-x" id="' + name + '-axis">' + x + '</div><p class="chart-caption">' + (name === 'waveform' ? 'Time (s)' : 'Frequency (Hz)') + '</p>' + (name === 'history' ? '<div class="legend" aria-label="History power scale from −20 to +12 decibels"><span>−20</span><span class="legend-bar"></span><span>+12 dB</span></div><p class="chart-caption">Power (dB) · clipped below −20 / above +12</p>' : '') + (name === 'spectrum' ? '<p class="guide-label" id="truth-guide" hidden></p>' : '') + '<p class="plot-summary" id="' + name + '-summary"></p></section>';
 }
 root.innerHTML = '<header class="hero"><div class="hero-content"><div class="brand-symbol">' + orbit + '</div><div class="hero-copy"><p class="eyebrow">MinervaRose Codex Labs <span aria-hidden="true">/</span> Mission 02</p><div class="title-line"><h1>The Listening Station</h1><span class="badge">Synthetic</span></div><p class="subtitle">Can you find a signal? Listen for another second.</p></div></div></header><main class="console"><section class="instrument" aria-label="Observation instrument"><div class="plots">' +
   plot('history', 'Observation history', '<span>0 s</span><span>4 s</span><span>8 s</span>', '<span>64</span><span>192</span><span>320</span><span>448</span>') +
@@ -65,6 +66,10 @@ function render(): void {
   drawSpectrum($<HTMLCanvasElement>('#spectrum-canvas'), data.spectrum, data.decision, truthVisible && settings.amplitude > 0 ? settings.frequencyHz : null);
   const overflow = drawWaveform($<HTMLCanvasElement>('#waveform-canvas'), visible);
   const seconds = acquired / 1024, lit = Math.min(32, Math.floor(acquired / 256));
+  const scan = $<HTMLElement>('.acquisition-line');
+  scan.style.top = (acquired / 8192 * 100) + '%';
+  scan.classList.toggle('active', !!target && !paused);
+  $<HTMLElement>('.timer').classList.toggle('acquiring', !!target && !paused);
   $('#observation-id').textContent = mystery?.id ?? settings.namespace.toUpperCase() + '-' + String(settings.masterSeed).padStart(6, '0') + '-' + String(revision).padStart(2, '0');
   $('#timer-value').innerHTML = seconds.toFixed(1) + ' <span>s</span>';
   $<HTMLElement>('.timer').setAttribute('aria-label', seconds.toFixed(1) + ' of 8 seconds collected. ' + lit + ' of 32 segments illuminated.');
@@ -108,15 +113,17 @@ function render(): void {
 function stopAnimation(): void { cancelAnimationFrame(animation); animation = 0; }
 function reset(newSettings: SignalSettings, newRevision: number, newDuration: DurationSeconds = 1): void {
   stopAnimation(); target = null; paused = false; settings = newSettings; revision = newRevision;
+  $('#result-status').classList.remove('candidate-pulse');
   if (newSettings.namespace !== 'challenge') savedLabSettings = null;
   mystery = null; choice = null;
   observation = createObservation(settings).observation; duration = newDuration; acquired = duration * 1024;
-  data = measuredPlots(observation.prefix(duration), settings.noiseSigma); decision = null; truthVisible = false;
+  data = measuredPlots(observation.prefix(duration), settings.noiseSigma); decision = null; lastAnalysedTrigger = false; truthVisible = false;
   $('#truth').hidden = true; $('#truth').textContent = ''; $('#replay-error').textContent = ''; $('#export-error').textContent = '';
   restoreSettings(); render();
 }
 function complete(): void {
   if (!target) return;
+  $('#result-status').classList.remove('candidate-pulse');
   stopAnimation(); acquired = target * 1024; duration = target; target = null; paused = false;
   data = measuredPlots(observation.prefix(duration), settings.noiseSigma, data.frames); decision = null; render();
 }
@@ -128,6 +135,7 @@ function tick(now: number): void {
 }
 function start(): void {
   if (target || duration === 8) return;
+  $('#result-status').classList.remove('candidate-pulse');
   target = ({ 1: 2, 2: 4, 4: 8, 8: 8 })[duration] as DurationSeconds; paused = false;
   drawer.open = false;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) { complete(); return; }
@@ -136,7 +144,14 @@ function start(): void {
 $('#listen').addEventListener('click', start);
 $('#pause').addEventListener('click', () => { if (!target) return; if (paused) { paused = false; startedSamples = acquired; startedAt = performance.now(); animation = requestAnimationFrame(tick); } else { paused = true; stopAnimation(); } render(); });
 $('#finish').addEventListener('click', complete);
-$('#analyse').addEventListener('click', () => { if (target) return; decision = data.decision; render(); });
+$('#analyse').addEventListener('click', () => {
+  if (target) return;
+  decision = data.decision; render();
+  if (decision.trigger && !lastAnalysedTrigger && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+    $('#result-status').classList.add('candidate-pulse');
+  lastAnalysedTrigger = decision.trigger;
+});
+$<HTMLElement>('#result-status').addEventListener('animationend', () => $('#result-status').classList.remove('candidate-pulse'));
 $('#reveal').addEventListener('click', () => {
   if (target || truthVisible) return;
   if (mystery && !choice) return;

@@ -51,6 +51,11 @@ h2{font-size:18px;line-height:1.2;margin:0;font-weight:620}.section-heading span
 .configuration{color:#afa2c9;font:10px ui-monospace,monospace;text-align:center;margin:10px 0 0}
 .chart-field{display:block;position:relative;background:#0b0b20!important}
 .chart-field canvas{display:block;width:100%;height:100%}
+.acquisition-line{position:absolute;left:0;right:0;height:2px;pointer-events:none;opacity:0;background:rgba(243,214,154,.5);box-shadow:0 0 8px 2px rgba(243,214,154,.22);transform:translateY(-1px)}
+.acquisition-line.active{opacity:1}
+.timer.acquiring line{transition:stroke .16s ease,filter .16s ease}
+@keyframes candidate-detected{0%{box-shadow:0 0 0 rgba(243,214,154,0)}45%{box-shadow:0 0 23px rgba(243,214,154,.65),inset 0 0 14px rgba(243,214,154,.25)}100%{box-shadow:0 0 20px rgba(243,214,154,.26),inset 0 0 0 2px rgba(243,214,154,.16)}}
+.result-status.candidate-pulse{animation:candidate-detected .6s ease-out 1}
 .history-plot .chart-field{height:209px}
 .plot-summary{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
 .legend{display:flex;align-items:center;gap:8px;margin:5px 0 0 57px;color:#d4c7ee;font:10px ui-monospace,monospace}

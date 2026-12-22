@@ -17,6 +17,31 @@ function plotCanvas(width: number, height: number): HTMLCanvasElement {
   const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height;
   canvas.style.width = width + 'px'; canvas.style.height = height + 'px'; return canvas;
 }
+// Keep chart geometry inside the left frame, including labels at the final tick.
+const chart = { x: 104, width: 864, historyY: 274, historyHeight: 338, spectrumY: 752, spectrumHeight: 112 };
+function chartTicks(ctx: CanvasRenderingContext2D, y: number, size: number): void {
+  for (const hz of [64, 192, 320, 448]) {
+    const x = chart.x + (hz - 64) / 384 * chart.width;
+    ctx.fillStyle = muted; ctx.font = `${size}px Inter, system-ui, sans-serif`;
+    ctx.textAlign = hz === 64 ? 'left' : hz === 448 ? 'right' : 'center';
+    ctx.fillText(String(hz), x, y);
+  }
+  ctx.textAlign = 'left';
+}
+function replayLines(ctx: CanvasRenderingContext2D, code: string, maxWidth: number, maxLines: number): { lines: string[]; size: number } {
+  for (let size = 16; size >= 10; size--) {
+    ctx.font = `${size}px ui-monospace, monospace`;
+    const lines: string[] = [];
+    let remaining = code;
+    while (remaining) {
+      let end = remaining.length;
+      while (end > 1 && ctx.measureText(remaining.slice(0, end)).width > maxWidth) end--;
+      lines.push(remaining.slice(0, end)); remaining = remaining.slice(end);
+    }
+    if (lines.length <= maxLines) return { lines, size };
+  }
+  throw new Error('Replay code is too long for the observation card');
+}
 export async function makeObservationCard(state: CardState): Promise<HTMLCanvasElement> {
   const canvas = plotCanvas(1600, 1000), ctx = canvas.getContext('2d')!;
   ctx.fillStyle = '#0b0b20'; ctx.fillRect(0, 0, 1600, 1000);
@@ -43,24 +68,28 @@ export async function makeObservationCard(state: CardState): Promise<HTMLCanvasE
   ctx.fillStyle = gold;
   for (const [x, y] of [[58, 224], [1000, 882], [1062, 224], [1534, 882]]) ctx.fillRect(x, y, 30, 2);
   label(ctx, 'Observation history', 68, 250, 28);
-  const history = plotCanvas(900, 338);
+  const history = plotCanvas(chart.width, chart.historyHeight);
   drawHistory(history, state.data.frames, state.duration * 1024,
     state.revealed && state.settings.amplitude > 0 ? state.settings.frequencyHz : null);
-  ctx.drawImage(history, 100, 274); ctx.strokeStyle = '#7358a1'; ctx.strokeRect(100, 274, 900, 338);
+  ctx.save(); ctx.beginPath(); ctx.rect(chart.x, chart.historyY, chart.width, chart.historyHeight); ctx.clip();
+  ctx.drawImage(history, chart.x, chart.historyY, chart.width, chart.historyHeight); ctx.restore();
+  ctx.strokeStyle = '#7358a1'; ctx.strokeRect(chart.x, chart.historyY, chart.width, chart.historyHeight);
   label(ctx, '0 s', 58, 286, 15, muted); label(ctx, '4 s', 58, 448, 15, muted); label(ctx, '8 s', 58, 610, 15, muted);
-  for (const [i, hz] of [64, 192, 320, 448].entries()) label(ctx, String(hz), 91 + i * 300, 637, 16, muted);
+  chartTicks(ctx, 637, 16);
   label(ctx, 'Frequency (Hz)     ·     Power (dB), clipped below −20 / above +12', 100, 666, 17, muted);
-  const gradient = ctx.createLinearGradient(100, 0, 1000, 0);
+  const gradient = ctx.createLinearGradient(chart.x, 0, chart.x + chart.width, 0);
   for (const [position, color] of [[0, '#0b0b20'], [.375, '#211b40'], [.6875, '#4c237e'], [.8125, '#8b3097'], [.90625, '#f18bb5'], [1, '#f3d69a']] as [number, string][]) gradient.addColorStop(position, color);
-  ctx.fillStyle = gradient; ctx.fillRect(152, 676, 800, 12); label(ctx, '−20', 100, 689, 15, muted); label(ctx, '+12 dB', 954, 689, 15, muted);
+  ctx.fillStyle = gradient; ctx.fillRect(chart.x + 52, 676, chart.width - 104, 12); label(ctx, '−20', chart.x, 689, 15, muted); label(ctx, '+12 dB', chart.x + chart.width - 49, 689, 15, muted);
   label(ctx, 'Cumulative spectrum', 68, 735, 28);
-  const spectrum = plotCanvas(900, 112);
+  const spectrum = plotCanvas(chart.width, chart.spectrumHeight);
   drawSpectrum(spectrum, state.data.spectrum, state.decision,
     state.revealed && state.settings.amplitude > 0 ? state.settings.frequencyHz : null);
-  ctx.drawImage(spectrum, 100, 752); ctx.strokeStyle = '#7358a1'; ctx.strokeRect(100, 752, 900, 112);
+  ctx.save(); ctx.beginPath(); ctx.rect(chart.x, chart.spectrumY, chart.width, chart.spectrumHeight); ctx.clip();
+  ctx.drawImage(spectrum, chart.x, chart.spectrumY, chart.width, chart.spectrumHeight); ctx.restore();
+  ctx.strokeStyle = '#7358a1'; ctx.strokeRect(chart.x, chart.spectrumY, chart.width, chart.spectrumHeight);
   label(ctx, '+22', 60, 765, 14, muted); label(ctx, '0', 76, 813, 14, muted); label(ctx, '−20 dB', 48, 862, 14, muted);
-  for (const [i, hz] of [64, 192, 320, 448].entries()) label(ctx, String(hz), 91 + i * 300, 887, 15, muted);
-  label(ctx, 'Frequency (Hz)', 461, 888, 16, muted);
+  chartTicks(ctx, 887, 15);
+  label(ctx, 'Frequency (Hz)', 476, 887, 14, muted);
   label(ctx, state.id, 1072, 262, 25, gold); line(ctx, 1072, 282, 450);
   const outcome = state.decision.trigger ? 'Candidate detected' : 'No candidate';
   ctx.fillStyle = state.decision.trigger ? '#f3d69a' : '#211b40';
@@ -88,8 +117,9 @@ export async function makeObservationCard(state: CardState): Promise<HTMLCanvasE
   ctx.strokeStyle = '#8e73c4'; ctx.strokeRect(44, 906, 1512, 82);
   label(ctx, `Synthetic observation  ·  ${ENGINE_VERSION}+${DETECTOR_VERSION}`, 64, 929, 16, muted);
   label(ctx, 'MinervaRose Codex Labs', 1320, 929, 15, gold);
-  ctx.fillStyle = ink; ctx.font = '16px ui-monospace, monospace';
   const code = 'Replay: ' + state.replay;
-  for (let i = 0; i < code.length; i += 145) ctx.fillText(code.slice(i, i + 145), 64, 955 + 19 * Math.floor(i / 145));
+  const wrapped = replayLines(ctx, code, 1472, 3);
+  ctx.fillStyle = ink; ctx.font = `${wrapped.size}px ui-monospace, monospace`;
+  wrapped.lines.forEach((text, i) => ctx.fillText(text, 64, 951 + 17 * i));
   return canvas;
 }
