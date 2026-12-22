@@ -132,6 +132,15 @@ The experiment assumes stationary, bin-aligned tones, additive white Gaussian no
 
 The final automated suite passed 19 tests. The production build and study-verification checks passed. Browser checks covered Edge, responsive layouts, keyboard interactions, reduced motion, replay, mystery cases, cancellation and exports across several viewport and device-pixel-ratio combinations. Firefox received a visual check and the author manually explored the finished application using the Python server. True browser zoom and manual screen-reader operation remain unverified. An automated Python-server check stalled on panorama transfer, although the manual experience succeeded. Browser and Node preview detection decisions agreed, with minor last-digit numerical differences in some power values.
 
+## Licensing
+
+- Software and code examples — [MIT](LICENSE).
+- Documentation, research data and eligible visual
+  materials — [CC BY 4.0](LICENSE-DOCS.md).
+
+If you use or build upon this project, please cite
+[CITATION.cff](CITATION.cff).
+
 ## Credits and citation
 
 Created by **Sabrina Palis (MinervaRose)** as part of MinervaRose Codex Labs.

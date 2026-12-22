@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this software or reproduce its experimental results, please cite this project."
+type: software
+title: "The Listening Station: A Reproducible Synthetic Narrowband Signal Detection Laboratory"
+authors:
+  - family-names: Palis
+    given-names: Sabrina
+version: 0.1.0
+repository-code: "https://github.com/MinervaRose/the-listening-station"
+url: "https://github.com/MinervaRose/the-listening-station"
+license: MIT
+abstract: "An interactive, SETI-inspired educational instrument and reproducible computational experiment investigating the relationship between observation duration, signal-to-noise ratio and recovery of stationary narrowband signals in synthetic Gaussian noise at a controlled fixed-duration false-alarm rate. Developed as Mission 02 of MinervaRose Codex Labs."
+keywords:
+  - signal processing
+  - synthetic data
+  - narrowband signal detection
+  - reproducible research
+  - scientific computing
+  - technical education
+  - Codex
