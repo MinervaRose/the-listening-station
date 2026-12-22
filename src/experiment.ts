@@ -60,14 +60,14 @@ export function validateManifest(m: Manifest): void {
   }
 }
 
-export function runExperiment(manifest: Manifest): TrialRow[] {
+export function* experimentRecords(manifest: Manifest): Generator<TrialRow[]> {
   validateManifest(manifest);
-  const rows: TrialRow[] = [];
   const conditions = [...manifest.snrDb.map((snr) => ({ condition: `snr${snr}` as Condition,
     snr, count: manifest.signalTrialsPerSnr })),
   { condition: 'control' as Condition, snr: null, count: manifest.controlTrials }];
   for (const { condition, snr, count } of conditions) {
     for (let trial = 0; trial < count; trial++) {
+      const rows: TrialRow[] = [];
       const seedReference = JSON.stringify([ENGINE_VERSION, manifest.namespace, manifest.masterSeed,
         condition, trial]);
       const identity = { namespace: manifest.namespace as Namespace,
@@ -84,9 +84,13 @@ export function runExperiment(manifest: Manifest): TrialRow[] {
           trigger: decision.trigger, recovery: injectedHz === null ? null : outcome === 'recovery',
           outcome });
       }
+      yield rows;
     }
   }
-  return rows;
+}
+
+export function runExperiment(manifest: Manifest): TrialRow[] {
+  return [...experimentRecords(manifest)].flat();
 }
 
 export function wilson(successes: number, total: number, z = 1.96): [number, number] {
