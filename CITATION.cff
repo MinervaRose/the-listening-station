@@ -18,3 +18,12 @@ keywords:
   - scientific computing
   - technical education
   - Codex
+  references:
+  - type: report
+    authors:
+      - family-names: Palis
+        given-names: Sabrina
+        orcid: "https://orcid.org/0009-0009-4663-9778"
+    title: "Listening Longer: A Reproducible Computational Study of Narrowband Signal Detectability in Gaussian Noise"
+    year: 2026
+    doi: "10.5281/zenodo.25615846"
