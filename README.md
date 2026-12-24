@@ -88,6 +88,8 @@ Noise-only triggers were 23, 15, 15 and 13 of 2,000 at 1, 2, 4 and 8 seconds, re
 
 ### Reproduce the study
 
+**Research publication:** Palis, S. (2026). *Listening Longer: A Reproducible Computational Study of Narrowband Signal Detectability in Gaussian Noise*. Zenodo. [https://doi.org/10.5281/zenodo.25615846](https://doi.org/10.5281/zenodo.25615846)
+
 - [Frozen manifest](artifacts/study/manifest.json) — seed, runtime, configuration and engine revision.
 - [Trial results (CSV)](artifacts/study/rows.csv) — all 12,000 rows.
 - [Study summary](artifacts/study/summary.json) — recovery rates, control rates, intervals and paired comparisons.
